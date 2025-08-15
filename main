@@ -1,0 +1,723 @@
+let bfsheet;
+let wfsheet;
+let bmsheet;
+let wmsheet;
+let bfFrames=[];
+let wfFrames=[];
+let bmFrames=[];
+let wmFrames=[];
+let FRAME_W = 80;
+let FRAME_H = 120;
+let yoster;
+let introLines = [
+  "They said the world\nwould heal with time.",
+  "But time passed.",
+  "And nothing came back.",
+  "No sun. No stars.\nJust quiet.",
+  "Then-",
+  "A spark.",
+  "And you."
+];
+let intro2Lines=[
+  "We are counting on you.\nYou must find hope.",
+  "If you look hard enough,\nyou will find light.",
+  "Remember, there is always hope\nwithin you.",
+  "Even if others have lost it.",
+  "So light the lanterns.\nSave us all."
+];
+let lastLines=[
+  "The dark was never empty,\nonly unlit.",
+  "And you-",
+  "You were always holding\nthe spark.",
+  "The lanterns didn't\nsave you.",
+  "You saved them.",
+  "Hope is not given.\nIt is carried.",
+  "And so it begins again."
+];
+let intro1Line = 0;
+let intro2Line
+let alpha = 0;
+let showingIntro = true;
+let nextLineTimer = 0;
+let bf;
+let wf;
+let bm; 
+let wm;
+let skip;
+let skip2;
+let player;
+let characterChosen;
+let name;
+let nameChosen;
+let nameInput;
+let firstIntro;
+let intro2Started=false;
+let intro2Done=false;
+//let light;
+let lightAlpha=0;
+let lightWarp=0;
+let lightSize=100;
+let inventory=[];
+let whereami;
+let timer=0;
+let ground;
+let worldWidth=2000;
+let worldHeight=2000;
+let camX=0;
+let camY=0;
+let margin=50;
+let lightMask;
+let lanternsLit=0;
+let totalLanterns=7;
+let lanterns = [
+  { x: 300,  y: 300,  lit: false, type: 1},
+  { x: 1500, y: 400,  lit: false, type: 2},
+  { x: 800,  y: 1200, lit: false, type: 3},
+  { x: 1800, y: 900,  lit: false, type: 4, itemRequired: "memory_fragment" },
+  { x: 400,  y: 1600, lit: false, type: 5},
+  { x: 1200, y: 1800, lit: false, type: 6},
+  { x: 1600, y: 1600, lit: false, type: 7}
+];
+let lit;
+let unlit;
+let lanternWidth=50;
+let lanternHeight=70;
+let interactionRadius = 60;
+let activeLantern;
+let litLantern=false;
+let litProgress=255;
+let mapIcon;
+let mapImg;
+let mapPressed=false;
+let xImg;
+let xButton;
+let chime;
+let firstScreen=false;
+let lastTimer=0;
+let lastLine=0;
+let lastLineTimer=0;
+let matchSound;
+let matchPlayed=false;
+
+function preload() {
+  bfsheet=loadImage('assets/Generic Female NPCs A.png');
+  wfsheet=loadImage('assets/Generic Female NPCs.png');
+  bmsheet=loadImage('assets/Generic Male NPCs A.png');
+  wmsheet=loadImage('assets/Generic Male NPCs.png');
+  yoster=loadFont('assets/yoster.ttf');
+  ground=loadImage('assets/brock.png');
+  lit=loadImage('assets/lit.png');
+  unlit=loadImage('assets/unlit.png');
+  mapImg=loadImage('assets/mapp.png');
+  xImg=loadImage('assets/xbutton.png');
+  chime=loadSound('assets/chime.mp3');
+  matchSound=loadSound('assets/match.mp3');
+}
+
+function setup() {
+  createCanvas(400, 400);
+  noSmooth(); 
+  extractPlayerFrames();
+  textAlign(CENTER, CENTER);
+  textSize(28);
+  fill(255);
+  noStroke();
+  textFont(yoster);
+  
+  bf=new Sprite();
+  bf.img=bfFrames[1];
+  bf.visible=false;
+  wf=new Sprite();
+  wf.img=wfFrames[1];
+  wf.visible=false;
+  bm=new Sprite();
+  bm.img=bmFrames[1];
+  bm.visible=false;
+  wm=new Sprite();
+  wm.img=wmFrames[1];
+  wm.visible=false;
+  skip=new Sprite();
+  skip2= new Sprite();
+  bf.collider='s';
+  wf.collider='s';
+  bm.collider='s';
+  wm.collider='s';
+  
+  skip.w=50;
+  skip.h=50;
+  skip.color='black';
+  skip.textColor='white';
+  skip.textSize=13;
+  skip.text='Skip intro';
+  skip.x=width-50;
+  skip.y=20;
+  skip.visible=false;
+  skip.collider='s';
+
+  skip2.w=50;
+  skip2.h=50;
+  skip2.color='black';
+  skip2.textColor='white';
+  skip2.textSize=13;
+  skip2.text='Skip dialogue';
+  skip2.x=width-60;
+  skip2.y=20;
+  skip2.visible=false;
+  skip2.collider='s';
+  
+ /* light=new Sprite();
+  light.d=30;
+  light.color=(255, 255, 255);
+  light.visible=false;
+  light.collider='s';*/
+  
+  player=new Sprite();
+  player.visible=false;
+  player.w=60;
+  player.h=90;
+  player.x=50;
+  player.y=50;
+  player.collider='s';
+
+ /* light.x=player.x;
+  light.y=player.y+40;*/
+
+  characterChosen=false;
+  nameChosen=false;
+  firstIntro=false;
+  whereami=false;
+
+  ground.width=400;
+  ground.height=400;
+
+  lightMask = createGraphics(width, height);
+
+  mapIcon=new Sprite();
+  mapIcon.img=mapImg;
+  /*mapIcon.width=29.5;
+  mapIcon.height=20.3;*/
+  mapIcon.collider='s';
+  mapIcon.x=-300;
+  mapIcon.y=-300;
+  mapIcon.visible=false;
+
+  xButton=new Sprite();
+  xButton.img=xImg;
+  xButton.collider='s';
+  xButton.x=-400;
+  xButton.y=-400;
+  xButton.visible=false;
+
+}
+
+function draw() {
+  if(!firstScreen){
+    background(0);
+    textFont(yoster);
+    textSize(24);
+    text('Light the Lanterns',width/2,height/2-50);
+    textSize(20);
+    text('Click anywhere to start',width/2,height/2+40);
+    console.log('hi');
+  }
+  else if (firstScreen&&showingIntro) {
+    runIntro();
+  } else {
+    background(0);
+    bf.visible=true;
+    wf.visible=true;
+    bm.visible=true;
+    wm.visible=true;
+    bf.x=100;
+    bf.y=height/2;
+    wf.x=166;
+    wf.y=height/2;
+    bm.x=232;
+    bm.y=height/2;
+    wm.x=300;
+    wm.y=height/2;
+    
+    chooseCharacter();
+    if (nameChosen&&!intro2Done) {
+      rectMode(CENTER);
+      textFont(yoster);
+      fill(40, 30, 60);
+      rect(width / 2, height - 75, width, 75);
+      fill(45, 30, 60);
+      stroke(160, 100, 255, 90);
+      strokeWeight(1.5);
+      rect(30.5,height-110,45,30,15, 15, 15, 15);
+      fill(255);
+      text('???',30,height-112.5);
+      fill(255, alpha);
+      player.x=50;
+      player.y=50;
+      if (!firstIntro) {
+        text("Welcome, " + name + ".", width / 2, height - 75);
+        if (alpha < 255) {
+          alpha += 2.3;
+        } else {
+          nextLineTimer++;
+          if (nextLineTimer > 90) {
+            alpha = 0;
+            nextLineTimer = 0;
+            firstIntro = true;
+            intro2Started = true;
+            intro2Line = 0;
+          }
+        }
+      } else if (intro2Started && intro2Line < intro2Lines.length&&!intro2Done) {
+        skip2.visible=true;
+        if(skip2.mouse.pressed()){
+          intro2Done=true;
+          intro2Line=intro2Lines.length;
+        }
+        text(intro2Lines[intro2Line], width / 2, height-75);
+        if (alpha<255) {
+          alpha+=2.3;
+        } else {
+          nextLineTimer++;
+          if (nextLineTimer>120) {
+            intro2Line++;
+            alpha = 0;
+            nextLineTimer = 0;
+            if(intro2Line>=intro2Lines.length){
+              intro2Done=true;
+            }
+          } 
+        }
+      }
+    } 
+    else if(intro2Done){ //this is where the playable game starts
+      //image(ground,0,0,width,height);
+      push(); 
+      translate(-camX + width/2, -camY + height/2);
+      drawGround(); 
+      drawLanterns();
+      pop();
+      movePlayer();
+
+      drawLightMask();
+
+      push();
+      translate(-camX + width/2, -camY + height/2);
+      player.visible = true;
+      player.collider='k';
+      drawLight();
+      pop();
+      drawCoords();
+      skip2.visible=false;
+      skip2.remove();
+      skip.remove();
+
+      
+      if (lightAlpha < 255) {
+        lightAlpha += 2;
+      }
+      player.visible = true;
+
+      if(!whereami){
+        rectMode(CENTER);
+        textFont(yoster);
+        fill(180, 240, 255);
+        rect(width / 2, height - 75, width, 75);
+        fill(255, 225, 160);
+        stroke(255, 255, 255, 90);
+        strokeWeight(1.5);
+        rect(30.5,height-110,45,30,15, 15, 15, 15);
+        fill(207, 181, 59);
+        textSize(12);
+        text(name,30,height-112.5);
+        textSize(18);
+        text('What is this place?\nI guess I\'ve got to light lanterns...', width / 2, height - 75);
+        timer++;
+        if(timer>=250){
+          whereami=true;
+          timer=0;
+        }
+      } 
+      else{
+        mapIcon.visible=true;
+        mapIcon.x=player.x+160;
+        mapIcon.y=player.y+160;
+      }
+      camera.x=player.x;
+      camera.y=player.y;
+      if(mapIcon.mouse.pressed()){
+        console.log('clicked!');
+        mapPressed=true;
+      }
+      drawMap();
+      if(xButton.mouse.pressed()){
+        mapPressed=false;
+        xButton.visible=false;
+      }
+      if (lanternsLit===7){
+        if(lastTimer<110){
+          console.log('game done!');
+          lastTimer++;
+        }
+        else{
+          player.visible=false;
+          mapIcon.visible=false;
+          push(); 
+
+          fill(0);
+          rect(player.x-150, player.y-150, 10000, 10000);
+          if (lastLine < lastLines.length) {
+            textSize(24);
+            fill(255, alpha);
+            text(lastLines[lastLine], width/2, height/2);
+            if(lastLine===lastLines.length-1&&!matchSound.isPlaying()&&matchPlayed==false){
+              matchSound.play();
+              matchPlayed=true;
+            }
+            if (alpha < 255) {
+              alpha += 2.3; 
+            } else {
+              lastLineTimer++; 
+              if (lastLineTimer > 90) { 
+                lastLine++;
+                alpha = 0;
+                lastLineTimer = 0;
+              }
+            }
+          }
+        }
+      }
+      /*if(player.x<=width/2) camera.x=width/2;
+      if(player.x>=worldWidth-width/2) camera.x=worldWidth-width/2;
+      if(player.y<=height/2) camera.y=height/2;
+      if(player.y>=worldHeight-height/2) camera.y=worldHeight-height/2;*/
+      //drawLight();
+      
+    }
+    noStroke();
+
+  }
+}
+
+function extractPlayerFrames() {
+  for (let frameRow=0; frameRow<4; frameRow++) {
+    for(let frameCol=0; frameCol<3; frameCol++){
+      let x=frameCol*FRAME_W;
+      let y=frameRow*FRAME_H;
+      let frame=bfsheet.get(x, y, FRAME_W, FRAME_H);
+      bfFrames.push(frame);
+    }
+  }
+  for (let frameRow=0; frameRow<4; frameRow++) {
+    for(let frameCol=0; frameCol<3; frameCol++){
+      let x=frameCol*FRAME_W;
+      let y=frameRow*FRAME_H;
+      let frame=wfsheet.get(x, y, FRAME_W, FRAME_H);
+      wfFrames.push(frame);
+    }
+  }
+  for (let frameRow=0; frameRow<4; frameRow++) {
+    for(let frameCol=0; frameCol<3; frameCol++){
+      let x=frameCol*FRAME_W;
+      let y=frameRow*FRAME_H;
+      let frame=bmsheet.get(x, y, FRAME_W, FRAME_H);
+      bmFrames.push(frame);
+    }
+  }
+  for (let frameRow=0; frameRow<4; frameRow++) {
+    for(let frameCol=0; frameCol<3; frameCol++){
+      let x=frameCol*FRAME_W;
+      let y=frameRow*FRAME_H;
+      let frame=wmsheet.get(x, y, FRAME_W, FRAME_H);
+      wmFrames.push(frame);
+    }
+  }
+}
+function runIntro() {
+  background(0);
+  textSize(24);
+  skip.visible=true;
+  if(skip.mouse.pressed()){
+    intro1Line=introLines.length;
+  }
+  if (intro1Line < introLines.length) {
+    fill(255, alpha);
+    text(introLines[intro1Line], width/2, height/2);
+    if (alpha < 255) {
+      alpha += 2.3; // Fade in speed
+    } else {
+      nextLineTimer++; 
+      if (nextLineTimer > 90) { // Delay before next line (~1.5 sec at 60fps)
+        intro1Line++;
+        alpha = 0;
+        nextLineTimer = 0;
+      }
+    }
+  } else {
+    fill(255);
+    skip.visible=false;
+    textSize(28);
+    text('Light the lanterns.\nRemember what was.\nRekindle what could be.',width/2,height/2-60);
+    textSize(20);
+    text("Click anywhere to begin", width / 2, height / 2 + 60);
+  }
+}
+function mousePressed(){
+  if(!firstScreen){
+    firstScreen=true;
+  }
+  if (intro1Line >= introLines.length) {
+    showingIntro = false;
+  }
+}
+function chooseCharacter(){
+  textFont(yoster);
+  fill(255);
+  if (!characterChosen){
+    text('Choose your character', width/2, 75);
+  }
+  if(bf.mouse.pressed()){
+    characterChosen=true;
+    player.img=bf.img;
+    print('dark,female');
+  } else if(wf.mouse.pressed()){
+    characterChosen=true;
+    player.img=wf.img;
+    print('light,female');
+  } else if(bm.mouse.pressed()){
+    characterChosen=true;
+    player.img=bm.img; 
+    print('dark,male');
+  } else if(wm.mouse.pressed()){
+    characterChosen=true;
+    player.img=wm.img;
+    print('light,male');
+  }
+  if(characterChosen){
+    /*bf.visible=false;
+    wf.visible=false;
+    bm.visible=false;
+    wm.visible=false;*/
+    bf.remove();
+    wf.remove();
+    bm.remove();
+    wm.remove();
+    //player.visible=true;
+  }
+  if(characterChosen&&!nameChosen){
+    text('What\'s your name?', width/2, 75);
+    if (!nameInput) {
+      nameInput = createInput();
+      nameInput.position(width / 2 - 65, height / 2);
+    } 
+  }
+}
+
+function keyPressed(){
+  if(!nameChosen){
+    if(keyCode===ENTER){
+      nameChosen=true;
+      name=nameInput.value();
+      nameInput.remove();
+      print(name);
+    }
+  }
+  if((key==='e'||key==='E')&&activeLantern!=null){
+    if(lanternsLit>=7){
+      return;
+    }
+    activeLantern.lit=true;
+    switch(activeLantern.type){
+      case 1: activeLantern.message="Hope starts with\na single step."; break;
+      case 2: activeLantern.message="Hope requires\ncourage."; break;
+      case 3: activeLantern.message="Hope grows\nin stillness."; break;
+      case 4: activeLantern.message="Hope requires\nsacrifice."; break;
+      case 5: activeLantern.message="Hope spreads\nwhen shared."; break;
+      case 6: activeLantern.message="Hope answers\nwhen called."; break;
+      case 7: activeLantern.message="Hope completes\nitself."; break;
+    }
+    chime.play();
+    lanternsLit++;
+    litProgress-=36.43;
+  }
+}
+
+
+function drawLight(){
+  lightWarp = sin(frameCount * 0.08) * 7;
+  let gradient = drawingContext.createRadialGradient(
+    player.x-width/2, player.y-height/2, 5,
+    player.x-width/2, player.y-height/2, lightSize * 1.5
+  );
+  gradient.addColorStop(0, `rgba(255, 245, 215, ${lightAlpha/255})`);
+  gradient.addColorStop(0.3, `rgba(255, 235, 180, ${lightAlpha/255 * 0.8})`);
+  gradient.addColorStop(0.5, `rgba(255, 225, 150, ${lightAlpha/255 * 0.5})`);
+  gradient.addColorStop(0.7, `rgba(255, 210, 120, ${lightAlpha/255 * 0.2})`);
+  gradient.addColorStop(1, 'rgba(255, 200, 100, 0)');
+  drawingContext.fillStyle = gradient;
+  drawingContext.beginPath();
+  drawingContext.ellipse(
+    player.x-width/2, 
+    player.y-height/2, 
+    lightSize + lightWarp, // X radius with warp
+    lightSize * 0.9 - lightWarp, // Y radius (squashed) with inverse warp
+    0, 0, TWO_PI
+  );
+  drawingContext.fill();
+  fill(255, 245, 215, lightAlpha * 0.7);
+    noStroke();
+    ellipse(
+      player.x-width/2, 
+      player.y-height/2, 
+      lightSize * 0.3, 
+      lightSize * 0.25
+    );
+}
+
+function movePlayer(){
+  if (kb.pressing('left')||kb.pressing('a')) player.vel.x = -2;
+  else if (kb.pressing('right')||kb.pressing('d')) player.vel.x = 2;
+  else if (kb.pressing('up')||kb.pressing('w')) player.vel.y = -2;
+  else if (kb.pressing('down')||kb.pressing('s')) player.vel.y = 2;
+  else{
+    player.vel.x = 0;
+    player.vel.y=0;
+  }
+  camX = player.x - width/2;
+  camY = player.y - height/2;
+  console.log(player.vel.x,player.vel.y,player.x,player.y);
+  if(player.x>=worldWidth-margin) player.x=worldWidth-margin;
+  if(player.x<=margin) player.x=margin;
+  if(player.y>=worldHeight-margin) player.y=worldHeight-margin;
+  if(player.y<=margin) player.y=margin;
+  
+  //player.update();
+}
+
+function drawGround() {
+  for (let x = -200; x < worldWidth-200; x += width) {
+    for (let y = -200; y < worldHeight-200; y += height) {
+      image(ground, x, y);
+    }
+  }
+}
+
+function drawCoords(){
+  textFont(yoster);
+  textSize(12);
+  fill(255);
+  text('Coordinates: '+(player.x-50)+", "+(player.y-50)+"\nLanterns lit: "+lanternsLit+" of "+totalLanterns,width-87,22);
+}
+
+function drawLightMask() {
+  lightMask.clear();
+  lightMask.background(0,0,0,litProgress);
+  lightMask.erase(); 
+  
+  lightMask.fill(255);
+  lightMask.noStroke();
+  lightMask.ellipse(
+    player.x - camX,
+    player.y - camY,
+    lightSize * 2 + lightWarp,
+    lightSize * 1.8 - lightWarp 
+  );
+
+  lightMask.noErase(); 
+
+  image(lightMask, 0, 0);
+}
+
+function drawLanterns() {
+  for (let lantern of lanterns) {
+    let xip=player.x-50;
+    let yip=player.y-50;
+    let distanceToPlayer=dist(xip, yip,lantern.x,lantern.y);
+    image(
+      lantern.lit ? lit : unlit,
+      lantern.x - lanternWidth/2-150,
+      lantern.y - lanternHeight-150,
+      lanternWidth,
+      lanternHeight
+    );
+    if (!lantern.lit && distanceToPlayer < 100) {
+      activeLantern=lantern;
+      textSize(13);
+      textFont(yoster);
+      stroke(0);
+      text('Press E to light',lantern.x-150,lantern.y-150+10);
+    } else if (lantern.lit){
+        textSize(14);
+        stroke(0);
+        text(lantern.message, lantern.x-150, lantern.y-150-85);
+    } else if(activeLantern===lantern){
+        activeLantern=null;
+    }
+  }
+}
+
+function drawMap() {
+  if (mapPressed) {
+    console.log('map opened');
+    player.visible=false;
+    mapIcon.visible=false;
+    xButton.x=player.x+170;
+    xButton.y=player.y-170;
+    xButton.visible=true;
+    push(); 
+
+    fill(0);
+    rect(player.x-150, player.y-150, width, height);
+
+    const mapScale = 0.2; 
+
+    fill(40, 40, 60);
+    rect(width/2, height/2, worldWidth * mapScale, worldHeight * mapScale);
+
+    const truePlayerX = player.x - 50;
+    const truePlayerY = player.y - 50;
+
+    fill(255, 255, 0);
+    ellipse(
+      width/2 + (truePlayerX - worldWidth/2) * mapScale,
+      height/2 + (truePlayerY - worldHeight/2) * mapScale,
+      10, 10
+    );
+    textSize(10);
+    text("You", width/2 + (truePlayerX - worldWidth/2) * mapScale,height/2 + (truePlayerY - worldHeight/2) * mapScale - 10);
+
+    for (let lantern of lanterns) {
+      const isLit = lantern.lit;
+
+      const mapX = width/2 + (lantern.x - worldWidth/2) * mapScale;
+      const mapY = height/2 + (lantern.y - worldHeight/2) * mapScale;
+
+      fill(isLit ? color(255, 200, 0) : color(100));
+      ellipse(mapX, mapY, 8, 8);
+
+      fill(255);
+      textSize(12);
+      stroke(0);
+      text('Lantern '+lantern.type, mapX, mapY - 12);
+      noStroke();
+      if (lantern.lit){
+        textSize(9); 
+        text("Lit", mapX, mapY + 12);
+      }
+      else{
+        textSize(8);
+        text("Unlit",mapX,mapY+12)
+      }
+    }
+
+    /*fill(100);
+    rect(width - 50, 30, 60, 30, 5);
+    fill(255);
+    textSize(12);
+    text("Close", width - 50, 30);
+
+    if (mouseIsPressed && dist(mouseX, mouseY, width-50, 30) < 30) {
+      mapPressed = false;
+    }*/
+
+    pop();
+    }
+  }
